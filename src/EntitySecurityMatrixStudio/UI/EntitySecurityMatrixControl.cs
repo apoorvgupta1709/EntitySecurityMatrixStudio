@@ -110,8 +110,8 @@ namespace EntitySecurityMatrixStudio.UI
             dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "EntityDisplayName", HeaderText = "Table Display Name", Width = 200 });
             dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "EntityLogicalName", HeaderText = "Table Schema Name", Width = 180 });
             dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "PrivilegeType", HeaderText = "Privilege", Width = 110 });
-            dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "DepthRoleA", HeaderText = "Role A Privilege", Width = 160 });
-            dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "DepthRoleB", HeaderText = "Role B Privilege", Width = 160 });
+            dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "RoleADepthDisplay", HeaderText = "Role A Privilege", Width = 160 });
+            dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "RoleBDepthDisplay", HeaderText = "Role B Privilege", Width = 160 });
             dgvCompare.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "DifferenceSummary", HeaderText = "Privilege Delta", Width = 160 });
 
             // 3. dgvRisks Columns
@@ -178,6 +178,15 @@ namespace EntitySecurityMatrixStudio.UI
                     lblCardTotalVal.Text = $"{_entities.Count:N0} Tables | {_roles.Count:N0} Roles";
                     lblStatus.Text = $"Loaded {_entities.Count} tables, {_roles.Count} security roles, and {_usersAndTeams.Count} principals.";
 
+                    // Pre-populate comparison selectors and risk severity
+                    cbCompareRoleA.Items.Clear();
+                    cbCompareRoleB.Items.Clear();
+                    cbCompareRoleA.Items.AddRange(_roles.ToArray());
+                    cbCompareRoleB.Items.AddRange(_roles.ToArray());
+                    if (_roles.Count > 0) cbCompareRoleA.SelectedIndex = 0;
+                    if (_roles.Count > 1) cbCompareRoleB.SelectedIndex = 1;
+                    if (cbRiskSeverity.SelectedIndex < 0) cbRiskSeverity.SelectedIndex = 0;
+
                     UpdateViewModeControls();
                     LoadMatrixData();
                 }
@@ -199,6 +208,8 @@ namespace EntitySecurityMatrixStudio.UI
             if (rbEntityView.Checked)
             {
                 lblPrimary.Text = "Target Table:";
+                chkAssignedOnly.Text = "Show Only Assigned Roles (Hide No Access)";
+                chkCustomOnly.Text = "Custom Roles Only";
                 cbPrimarySelect.Items.AddRange(_entities.ToArray());
                 lblSecondary.Visible = false;
                 cbSecondarySelect.Visible = false;
@@ -210,6 +221,8 @@ namespace EntitySecurityMatrixStudio.UI
             else if (rbRoleView.Checked)
             {
                 lblPrimary.Text = "Security Role:";
+                chkAssignedOnly.Text = "Show Only Assigned Tables (Hide No Access)";
+                chkCustomOnly.Text = "Custom Tables Only";
                 cbPrimarySelect.Items.AddRange(_roles.ToArray());
                 lblSecondary.Visible = false;
                 cbSecondarySelect.Visible = false;
@@ -220,6 +233,8 @@ namespace EntitySecurityMatrixStudio.UI
             else if (rbUserView.Checked)
             {
                 lblPrimary.Text = "User / Team:";
+                chkAssignedOnly.Text = "Show Only Assigned Tables (Hide No Access)";
+                chkCustomOnly.Text = "Custom Tables Only";
                 cbPrimarySelect.Items.AddRange(_usersAndTeams.ToArray());
                 lblSecondary.Visible = false;
                 cbSecondarySelect.Visible = false;
@@ -240,6 +255,52 @@ namespace EntitySecurityMatrixStudio.UI
 
                 if (_roles.Count > 0) cbPrimarySelect.SelectedIndex = 0;
                 if (_roles.Count > 1) cbSecondarySelect.SelectedIndex = 1;
+
+                EnsureComparisonLoadedAndRun();
+            }
+        }
+
+        private void tabControlMain_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (tabControlMain.SelectedTab == tabMatrix)
+            {
+                if (rbCompareView.Checked)
+                {
+                    rbEntityView.Checked = true;
+                }
+            }
+            else if (tabControlMain.SelectedTab == tabCompare)
+            {
+                if (!rbCompareView.Checked)
+                {
+                    rbCompareView.Checked = true;
+                }
+                EnsureComparisonLoadedAndRun();
+            }
+            else if (tabControlMain.SelectedTab == tabRisks)
+            {
+                if (_currentRisks == null || _currentRisks.Count == 0)
+                {
+                    RunSecurityAudit();
+                }
+            }
+        }
+
+        private void EnsureComparisonLoadedAndRun()
+        {
+            if (_roles == null || _roles.Count < 2) return;
+
+            if (cbCompareRoleA.Items.Count == 0)
+            {
+                cbCompareRoleA.Items.AddRange(_roles.ToArray());
+                cbCompareRoleB.Items.AddRange(_roles.ToArray());
+                cbCompareRoleA.SelectedIndex = 0;
+                cbCompareRoleB.SelectedIndex = Math.Min(1, _roles.Count - 1);
+            }
+
+            if (_currentComparisonRows == null || _currentComparisonRows.Count == 0)
+            {
+                RunRoleComparison();
             }
         }
 
@@ -257,83 +318,114 @@ namespace EntitySecurityMatrixStudio.UI
         {
             if (_roleManager == null || _comparator == null || cbPrimarySelect.SelectedItem == null) return;
 
-            progressBar.Visible = true;
-            progressBar.Style = ProgressBarStyle.Marquee;
-
             if (rbCompareView.Checked)
             {
-                if (cbPrimarySelect.SelectedItem is not RoleItem roleA || cbSecondarySelect.SelectedItem is not RoleItem roleB) return;
-
-                lblStatus.Text = $"Comparing privileges between '{roleA.RoleName}' and '{roleB.RoleName}'...";
-                WorkAsync(new WorkAsyncInfo
-                {
-                    Message = "Comparing security roles...",
-                    Work = (worker, args) =>
-                    {
-                        args.Result = _comparator.CompareRoles(roleA.RoleId, roleB.RoleId, _entities);
-                    },
-                    PostWorkCallBack = (args) =>
-                    {
-                        progressBar.Visible = false;
-                        if (args.Error != null)
-                        {
-                            MessageBox.Show($"Comparison failed: {args.Error.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        _currentComparisonRows = (List<ComparisonRowItem>)args.Result;
-                        FilterCompareGrid();
-                        int diffCount = _currentComparisonRows.Count(r => r.IsDifferent);
-                        lblStatus.Text = $"Comparison complete: found {diffCount} privilege differences across {_entities.Count} tables.";
-                    }
-                });
+                RunRoleComparison();
+                return;
             }
-            else
+
+            progressBar.Visible = true;
+            progressBar.Style = ProgressBarStyle.Marquee;
+            lblStatus.Text = "Querying security matrix privileges...";
+
+            WorkAsync(new WorkAsyncInfo
             {
-                lblStatus.Text = "Querying security matrix privileges...";
-                WorkAsync(new WorkAsyncInfo
+                Message = "Building security matrix...",
+                Work = (worker, args) =>
                 {
-                    Message = "Building security matrix...",
-                    Work = (worker, args) =>
+                    if (rbEntityView.Checked && cbPrimarySelect.SelectedItem is EntityItem selectedEntity)
                     {
-                        if (rbEntityView.Checked && cbPrimarySelect.SelectedItem is EntityItem selectedEntity)
-                        {
-                            args.Result = _roleManager.BuildEntityRoleMatrix(selectedEntity.LogicalName, _roles);
-                        }
-                        else if (rbRoleView.Checked && cbPrimarySelect.SelectedItem is RoleItem selectedRole)
-                        {
-                            args.Result = _roleManager.BuildRoleEntityMatrix(selectedRole.RoleId, _entities);
-                        }
-                        else if (rbUserView.Checked && cbPrimarySelect.SelectedItem is UserOrTeamItem selectedPrincipal)
-                        {
-                            args.Result = _roleManager.BuildUserEffectiveMatrix(selectedPrincipal.Id, selectedPrincipal.IsTeam, _entities, _roles);
-                        }
-                    },
-                    PostWorkCallBack = (args) =>
-                    {
-                        progressBar.Visible = false;
-                        if (args.Error != null)
-                        {
-                            MessageBox.Show($"Matrix query failed: {args.Error.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        _currentMatrixRows = (List<MatrixRowItem>)args.Result ?? new List<MatrixRowItem>();
-                        FilterMatrixGrid();
-                        UpdatePendingBadge();
-                        lblStatus.Text = $"Security matrix loaded: {_currentMatrixRows.Count} rows. Click any cell to cycle privilege depth.";
+                        args.Result = _roleManager.BuildEntityRoleMatrix(selectedEntity.LogicalName, _roles);
                     }
-                });
+                    else if (rbRoleView.Checked && cbPrimarySelect.SelectedItem is RoleItem selectedRole)
+                    {
+                        args.Result = _roleManager.BuildRoleEntityMatrix(selectedRole.RoleId, _entities);
+                    }
+                    else if (rbUserView.Checked && cbPrimarySelect.SelectedItem is UserOrTeamItem selectedPrincipal)
+                    {
+                        args.Result = _roleManager.BuildUserEffectiveMatrix(selectedPrincipal.Id, selectedPrincipal.IsTeam, _entities, _roles);
+                    }
+                },
+                PostWorkCallBack = (args) =>
+                {
+                    progressBar.Visible = false;
+                    if (args.Error != null)
+                    {
+                        MessageBox.Show($"Matrix query failed: {args.Error.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    _currentMatrixRows = (List<MatrixRowItem>)args.Result ?? new List<MatrixRowItem>();
+                    FilterMatrixGrid();
+                    UpdatePendingBadge();
+                    lblStatus.Text = $"Security matrix loaded: {_currentMatrixRows.Count} rows. Click any cell to cycle privilege depth.";
+                }
+            });
+        }
+
+        public void RunRoleComparison()
+        {
+            if (_comparator == null || _entities == null || _entities.Count == 0) return;
+
+            var roleA = cbCompareRoleA.SelectedItem as RoleItem;
+            var roleB = cbCompareRoleB.SelectedItem as RoleItem;
+
+            if (roleA == null || roleB == null)
+            {
+                roleA = cbPrimarySelect.SelectedItem as RoleItem;
+                roleB = cbSecondarySelect.SelectedItem as RoleItem;
             }
+
+            if (roleA == null || roleB == null)
+            {
+                MessageBox.Show("Please select Role A and Role B to compare.", "Select Roles", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            progressBar.Visible = true;
+            progressBar.Style = ProgressBarStyle.Marquee;
+            lblStatus.Text = $"Comparing privileges between '{roleA.RoleName}' and '{roleB.RoleName}'...";
+
+            WorkAsync(new WorkAsyncInfo
+            {
+                Message = $"Comparing '{roleA.RoleName}' vs '{roleB.RoleName}'...",
+                Work = (worker, args) =>
+                {
+                    args.Result = _comparator.CompareRoles(roleA.RoleId, roleB.RoleId, _entities);
+                },
+                PostWorkCallBack = (args) =>
+                {
+                    progressBar.Visible = false;
+                    if (args.Error != null)
+                    {
+                        MessageBox.Show($"Comparison failed: {args.Error.Message}", "Comparison Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    _currentComparisonRows = (List<ComparisonRowItem>)args.Result ?? new List<ComparisonRowItem>();
+                    FilterCompareGrid();
+                    int diffCount = _currentComparisonRows.Count(r => r.IsDifferent);
+                    lblStatus.Text = $"Comparison complete: found {diffCount} privilege differences across {_entities.Count} tables.";
+                }
+            });
+        }
+
+        private void btnRunCompare_Click(object sender, EventArgs e)
+        {
+            RunRoleComparison();
         }
 
         private void FilterMatrixGrid()
         {
+            if (_currentMatrixRows == null) return;
+
             string query = txtSearchMatrix.Text.Trim();
             bool customOnly = chkCustomOnly.Checked;
+            bool assignedOnly = chkAssignedOnly.Checked;
 
             var filtered = _currentMatrixRows.Where(r =>
             {
+                if (assignedOnly && !r.HasAnyAssignedPrivilege) return false;
                 if (customOnly && !r.IsCustomOrManaged) return false;
                 if (string.IsNullOrEmpty(query)) return true;
 
@@ -342,10 +434,13 @@ namespace EntitySecurityMatrixStudio.UI
             }).ToList();
 
             dgvMatrix.DataSource = filtered;
+            lblStatus.Text = $"Showing {filtered.Count} of {_currentMatrixRows.Count} rows. Click any cell to cycle privilege depth.";
         }
 
         private void FilterCompareGrid()
         {
+            if (_currentComparisonRows == null) return;
+
             string query = txtSearchCompare.Text.Trim();
             bool diffOnly = chkShowDiffOnly.Checked;
 
@@ -360,6 +455,8 @@ namespace EntitySecurityMatrixStudio.UI
             }).ToList();
 
             dgvCompare.DataSource = filtered;
+            int totalDiff = _currentComparisonRows.Count(r => r.IsDifferent);
+            lblStatus.Text = $"Showing {filtered.Count} comparison rows ({totalDiff} total differences across {_entities.Count} tables).";
         }
 
         private void dgvMatrix_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -540,7 +637,17 @@ namespace EntitySecurityMatrixStudio.UI
 
         private void tsbAuditRisks_Click(object sender, EventArgs e)
         {
-            if (_comparator == null) return;
+            RunSecurityAudit();
+        }
+
+        private void btnRunAudit_Click(object sender, EventArgs e)
+        {
+            RunSecurityAudit();
+        }
+
+        public void RunSecurityAudit()
+        {
+            if (_comparator == null || _roles == null || _roles.Count == 0) return;
 
             progressBar.Visible = true;
             progressBar.Style = ProgressBarStyle.Marquee;
@@ -558,18 +665,59 @@ namespace EntitySecurityMatrixStudio.UI
                     progressBar.Visible = false;
                     if (args.Error != null)
                     {
-                        MessageBox.Show($"Audit failed: {args.Error.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show($"Audit failed: {args.Error.Message}", "Audit Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        lblStatus.Text = "Security audit failed.";
                         return;
                     }
 
-                    _currentRisks = (List<SecurityRiskItem>)args.Result;
-                    dgvRisks.DataSource = _currentRisks;
+                    _currentRisks = (List<SecurityRiskItem>)args.Result ?? new List<SecurityRiskItem>();
+                    FilterRisksGrid();
                     lblCardRisksVal.Text = _currentRisks.Count.ToString("N0");
 
                     tabControlMain.SelectedTab = tabRisks;
-                    lblStatus.Text = $"Security audit complete: flagged {_currentRisks.Count} high-risk over-privileged assignments.";
+                    lblStatus.Text = $"Security audit complete: flagged {_currentRisks.Count} over-privileged risk assignments.";
                 }
             });
+        }
+
+        private void FilterRisksGrid()
+        {
+            if (_currentRisks == null) return;
+
+            string query = txtSearchRisks.Text.Trim();
+            string sevFilter = cbRiskSeverity.SelectedItem?.ToString() ?? "All Severities";
+
+            var filtered = _currentRisks.Where(r =>
+            {
+                if (sevFilter == "Critical Only" && r.Severity != "Critical") return false;
+                if (sevFilter == "High Only" && r.Severity != "High") return false;
+                if (sevFilter == "Medium Only" && r.Severity != "Medium") return false;
+
+                if (string.IsNullOrEmpty(query)) return true;
+
+                return r.RoleName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       r.TableName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       r.RiskType.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       r.Description.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+            }).ToList();
+
+            dgvRisks.DataSource = filtered;
+            lblRiskCount.Text = $"Flagged Risks: {filtered.Count} (Total {_currentRisks.Count})";
+        }
+
+        private void txtSearchRisks_TextChanged(object sender, EventArgs e)
+        {
+            FilterRisksGrid();
+        }
+
+        private void cbRiskSeverity_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            FilterRisksGrid();
+        }
+
+        private void chkAssignedOnly_CheckedChanged(object sender, EventArgs e)
+        {
+            FilterMatrixGrid();
         }
 
         private void tsbRevertChanges_Click(object sender, EventArgs e)

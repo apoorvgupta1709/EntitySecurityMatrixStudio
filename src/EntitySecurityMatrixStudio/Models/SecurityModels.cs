@@ -80,6 +80,16 @@ namespace EntitySecurityMatrixStudio.Models
 
         public bool HasDirtyPrivileges => Create.IsDirty || Read.IsDirty || Write.IsDirty || Delete.IsDirty ||
                                           Append.IsDirty || AppendTo.IsDirty || Assign.IsDirty || Share.IsDirty;
+
+        public bool HasAnyAssignedPrivilege =>
+            Create.Depth != PrivilegeDepth.None ||
+            Read.Depth != PrivilegeDepth.None ||
+            Write.Depth != PrivilegeDepth.None ||
+            Delete.Depth != PrivilegeDepth.None ||
+            Append.Depth != PrivilegeDepth.None ||
+            AppendTo.Depth != PrivilegeDepth.None ||
+            Assign.Depth != PrivilegeDepth.None ||
+            Share.Depth != PrivilegeDepth.None;
     }
 
     public class ComparisonRowItem
@@ -89,8 +99,10 @@ namespace EntitySecurityMatrixStudio.Models
         public string PrivilegeType { get; set; } = string.Empty; // Create, Read, Write, Delete...
         public PrivilegeDepth DepthRoleA { get; set; } = PrivilegeDepth.None;
         public PrivilegeDepth DepthRoleB { get; set; } = PrivilegeDepth.None;
+        public string RoleADepthDisplay => DepthRoleA.GetDisplayName();
+        public string RoleBDepthDisplay => DepthRoleB.GetDisplayName();
         public bool IsDifferent => DepthRoleA != DepthRoleB;
-        public string DifferenceSummary => IsDifferent ? $"{DepthRoleA.GetShortSymbol()} ➔ {DepthRoleB.GetShortSymbol()}" : "Identical";
+        public string DifferenceSummary => IsDifferent ? $"{DepthRoleA.GetDisplayName()} ➔ {DepthRoleB.GetDisplayName()}" : "Identical (Match)";
     }
 
     public class SecurityRiskItem

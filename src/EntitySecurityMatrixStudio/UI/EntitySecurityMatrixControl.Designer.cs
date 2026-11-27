@@ -59,16 +59,30 @@ namespace EntitySecurityMatrixStudio.UI
             this.dgvMatrix = new System.Windows.Forms.DataGridView();
             this.pnlMatrixFilter = new System.Windows.Forms.Panel();
             this.lblHintClickToEdit = new System.Windows.Forms.Label();
+            this.chkAssignedOnly = new System.Windows.Forms.CheckBox();
             this.chkCustomOnly = new System.Windows.Forms.CheckBox();
             this.txtSearchMatrix = new System.Windows.Forms.TextBox();
             this.lblSearchMatrix = new System.Windows.Forms.Label();
             this.tabCompare = new System.Windows.Forms.TabPage();
             this.dgvCompare = new System.Windows.Forms.DataGridView();
             this.pnlCompareFilter = new System.Windows.Forms.Panel();
+            this.lblCompareRoleA = new System.Windows.Forms.Label();
+            this.cbCompareRoleA = new System.Windows.Forms.ComboBox();
+            this.lblCompareVs = new System.Windows.Forms.Label();
+            this.lblCompareRoleB = new System.Windows.Forms.Label();
+            this.cbCompareRoleB = new System.Windows.Forms.ComboBox();
+            this.btnRunCompare = new System.Windows.Forms.Button();
             this.chkShowDiffOnly = new System.Windows.Forms.CheckBox();
             this.txtSearchCompare = new System.Windows.Forms.TextBox();
             this.lblSearchCompare = new System.Windows.Forms.Label();
             this.tabRisks = new System.Windows.Forms.TabPage();
+            this.pnlRisksFilter = new System.Windows.Forms.Panel();
+            this.btnRunAudit = new System.Windows.Forms.Button();
+            this.lblRiskSeverity = new System.Windows.Forms.Label();
+            this.cbRiskSeverity = new System.Windows.Forms.ComboBox();
+            this.lblSearchRisks = new System.Windows.Forms.Label();
+            this.txtSearchRisks = new System.Windows.Forms.TextBox();
+            this.lblRiskCount = new System.Windows.Forms.Label();
             this.dgvRisks = new System.Windows.Forms.DataGridView();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.lblStatus = new System.Windows.Forms.ToolStripStatusLabel();
@@ -89,6 +103,7 @@ namespace EntitySecurityMatrixStudio.UI
             ((System.ComponentModel.ISupportInitialize)(this.dgvCompare)).BeginInit();
             this.pnlCompareFilter.SuspendLayout();
             this.tabRisks.SuspendLayout();
+            this.pnlRisksFilter.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvRisks)).BeginInit();
             this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
@@ -518,6 +533,7 @@ namespace EntitySecurityMatrixStudio.UI
             this.tabControlMain.SelectedIndex = 0;
             this.tabControlMain.Size = new System.Drawing.Size(1250, 478);
             this.tabControlMain.TabIndex = 3;
+            this.tabControlMain.SelectedIndexChanged += new System.EventHandler(this.tabControlMain_SelectedIndexChanged);
             // 
             // tabMatrix
             // 
@@ -553,6 +569,7 @@ namespace EntitySecurityMatrixStudio.UI
             // 
             this.pnlMatrixFilter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.pnlMatrixFilter.Controls.Add(this.lblHintClickToEdit);
+            this.pnlMatrixFilter.Controls.Add(this.chkAssignedOnly);
             this.pnlMatrixFilter.Controls.Add(this.chkCustomOnly);
             this.pnlMatrixFilter.Controls.Add(this.txtSearchMatrix);
             this.pnlMatrixFilter.Controls.Add(this.lblSearchMatrix);
@@ -568,28 +585,41 @@ namespace EntitySecurityMatrixStudio.UI
             this.lblHintClickToEdit.AutoSize = true;
             this.lblHintClickToEdit.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblHintClickToEdit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblHintClickToEdit.Location = new System.Drawing.Point(620, 10);
+            this.lblHintClickToEdit.Location = new System.Drawing.Point(640, 10);
             this.lblHintClickToEdit.Name = "lblHintClickToEdit";
-            this.lblHintClickToEdit.Size = new System.Drawing.Size(605, 19);
-            this.lblHintClickToEdit.TabIndex = 3;
-            this.lblHintClickToEdit.Text = "💡 Click any circle to cycle depth: None ○ ➔ User ¼ ➔ BU ½ ➔ Child BU ¾ ➔ Org ● (Then click Save)";
+            this.lblHintClickToEdit.Size = new System.Drawing.Size(585, 19);
+            this.lblHintClickToEdit.TabIndex = 4;
+            this.lblHintClickToEdit.Text = "💡 Click circle to cycle: None ○ ➔ User ¼ ➔ BU ½ ➔ Child BU ¾ ➔ Org ● (Click Save)";
+            // 
+            // chkAssignedOnly
+            // 
+            this.chkAssignedOnly.AutoSize = true;
+            this.chkAssignedOnly.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.chkAssignedOnly.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(116)))), ((int)(((byte)(144)))));
+            this.chkAssignedOnly.Location = new System.Drawing.Point(285, 9);
+            this.chkAssignedOnly.Name = "chkAssignedOnly";
+            this.chkAssignedOnly.Size = new System.Drawing.Size(325, 24);
+            this.chkAssignedOnly.TabIndex = 2;
+            this.chkAssignedOnly.Text = "Show Only Assigned Roles (Hide No Access)";
+            this.chkAssignedOnly.UseVisualStyleBackColor = true;
+            this.chkAssignedOnly.CheckedChanged += new System.EventHandler(this.chkAssignedOnly_CheckedChanged);
             // 
             // chkCustomOnly
             // 
             this.chkCustomOnly.AutoSize = true;
-            this.chkCustomOnly.Location = new System.Drawing.Point(400, 9);
+            this.chkCustomOnly.Location = new System.Drawing.Point(620, 9);
             this.chkCustomOnly.Name = "chkCustomOnly";
-            this.chkCustomOnly.Size = new System.Drawing.Size(164, 24);
-            this.chkCustomOnly.TabIndex = 2;
-            this.chkCustomOnly.Text = "Custom Tables Only";
+            this.chkCustomOnly.Size = new System.Drawing.Size(120, 24);
+            this.chkCustomOnly.TabIndex = 3;
+            this.chkCustomOnly.Text = "Custom Only";
             this.chkCustomOnly.UseVisualStyleBackColor = true;
             this.chkCustomOnly.CheckedChanged += new System.EventHandler(this.chkCustomOnly_CheckedChanged);
             // 
             // txtSearchMatrix
             // 
-            this.txtSearchMatrix.Location = new System.Drawing.Point(105, 7);
+            this.txtSearchMatrix.Location = new System.Drawing.Point(95, 7);
             this.txtSearchMatrix.Name = "txtSearchMatrix";
-            this.txtSearchMatrix.Size = new System.Drawing.Size(280, 27);
+            this.txtSearchMatrix.Size = new System.Drawing.Size(175, 27);
             this.txtSearchMatrix.TabIndex = 1;
             this.txtSearchMatrix.TextChanged += new System.EventHandler(this.txtSearchMatrix_TextChanged);
             // 
@@ -622,70 +652,226 @@ namespace EntitySecurityMatrixStudio.UI
             this.dgvCompare.BackgroundColor = System.Drawing.Color.White;
             this.dgvCompare.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvCompare.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvCompare.Location = new System.Drawing.Point(3, 44);
+            this.dgvCompare.Location = new System.Drawing.Point(3, 47);
             this.dgvCompare.Name = "dgvCompare";
             this.dgvCompare.ReadOnly = true;
             this.dgvCompare.RowHeadersVisible = false;
             this.dgvCompare.RowHeadersWidth = 51;
             this.dgvCompare.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCompare.Size = new System.Drawing.Size(1236, 398);
+            this.dgvCompare.Size = new System.Drawing.Size(1236, 395);
             this.dgvCompare.TabIndex = 1;
             this.dgvCompare.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvCompare_CellFormatting);
             // 
             // pnlCompareFilter
             // 
             this.pnlCompareFilter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.pnlCompareFilter.Controls.Add(this.lblCompareRoleA);
+            this.pnlCompareFilter.Controls.Add(this.cbCompareRoleA);
+            this.pnlCompareFilter.Controls.Add(this.lblCompareVs);
+            this.pnlCompareFilter.Controls.Add(this.lblCompareRoleB);
+            this.pnlCompareFilter.Controls.Add(this.cbCompareRoleB);
+            this.pnlCompareFilter.Controls.Add(this.btnRunCompare);
             this.pnlCompareFilter.Controls.Add(this.chkShowDiffOnly);
             this.pnlCompareFilter.Controls.Add(this.txtSearchCompare);
             this.pnlCompareFilter.Controls.Add(this.lblSearchCompare);
             this.pnlCompareFilter.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlCompareFilter.Location = new System.Drawing.Point(3, 3);
             this.pnlCompareFilter.Name = "pnlCompareFilter";
-            this.pnlCompareFilter.Size = new System.Drawing.Size(1236, 41);
+            this.pnlCompareFilter.Size = new System.Drawing.Size(1236, 44);
             this.pnlCompareFilter.TabIndex = 0;
+            // 
+            // lblCompareRoleA
+            // 
+            this.lblCompareRoleA.AutoSize = true;
+            this.lblCompareRoleA.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblCompareRoleA.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblCompareRoleA.Location = new System.Drawing.Point(8, 12);
+            this.lblCompareRoleA.Name = "lblCompareRoleA";
+            this.lblCompareRoleA.Size = new System.Drawing.Size(56, 19);
+            this.lblCompareRoleA.TabIndex = 0;
+            this.lblCompareRoleA.Text = "Role A:";
+            // 
+            // cbCompareRoleA
+            // 
+            this.cbCompareRoleA.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbCompareRoleA.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbCompareRoleA.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbCompareRoleA.Location = new System.Drawing.Point(68, 8);
+            this.cbCompareRoleA.Name = "cbCompareRoleA";
+            this.cbCompareRoleA.Size = new System.Drawing.Size(210, 28);
+            this.cbCompareRoleA.TabIndex = 1;
+            // 
+            // lblCompareVs
+            // 
+            this.lblCompareVs.AutoSize = true;
+            this.lblCompareVs.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblCompareVs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblCompareVs.Location = new System.Drawing.Point(283, 12);
+            this.lblCompareVs.Name = "lblCompareVs";
+            this.lblCompareVs.Size = new System.Drawing.Size(24, 20);
+            this.lblCompareVs.TabIndex = 2;
+            this.lblCompareVs.Text = "vs";
+            // 
+            // lblCompareRoleB
+            // 
+            this.lblCompareRoleB.AutoSize = true;
+            this.lblCompareRoleB.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblCompareRoleB.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblCompareRoleB.Location = new System.Drawing.Point(310, 12);
+            this.lblCompareRoleB.Name = "lblCompareRoleB";
+            this.lblCompareRoleB.Size = new System.Drawing.Size(55, 19);
+            this.lblCompareRoleB.TabIndex = 3;
+            this.lblCompareRoleB.Text = "Role B:";
+            // 
+            // cbCompareRoleB
+            // 
+            this.cbCompareRoleB.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbCompareRoleB.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbCompareRoleB.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbCompareRoleB.Location = new System.Drawing.Point(370, 8);
+            this.cbCompareRoleB.Name = "cbCompareRoleB";
+            this.cbCompareRoleB.Size = new System.Drawing.Size(210, 28);
+            this.cbCompareRoleB.TabIndex = 4;
+            // 
+            // btnRunCompare
+            // 
+            this.btnRunCompare.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
+            this.btnRunCompare.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRunCompare.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnRunCompare.ForeColor = System.Drawing.Color.White;
+            this.btnRunCompare.Location = new System.Drawing.Point(590, 7);
+            this.btnRunCompare.Name = "btnRunCompare";
+            this.btnRunCompare.Size = new System.Drawing.Size(125, 29);
+            this.btnRunCompare.TabIndex = 5;
+            this.btnRunCompare.Text = "⚡ Compare";
+            this.btnRunCompare.UseVisualStyleBackColor = false;
+            this.btnRunCompare.Click += new System.EventHandler(this.btnRunCompare_Click);
             // 
             // chkShowDiffOnly
             // 
             this.chkShowDiffOnly.AutoSize = true;
             this.chkShowDiffOnly.Checked = true;
             this.chkShowDiffOnly.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkShowDiffOnly.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.chkShowDiffOnly.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.chkShowDiffOnly.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(40)))), ((int)(((byte)(217)))));
-            this.chkShowDiffOnly.Location = new System.Drawing.Point(400, 9);
+            this.chkShowDiffOnly.Location = new System.Drawing.Point(725, 10);
             this.chkShowDiffOnly.Name = "chkShowDiffOnly";
-            this.chkShowDiffOnly.Size = new System.Drawing.Size(199, 24);
-            this.chkShowDiffOnly.TabIndex = 2;
+            this.chkShowDiffOnly.Size = new System.Drawing.Size(185, 23);
+            this.chkShowDiffOnly.TabIndex = 6;
             this.chkShowDiffOnly.Text = "Show Differences Only";
             this.chkShowDiffOnly.UseVisualStyleBackColor = true;
             this.chkShowDiffOnly.CheckedChanged += new System.EventHandler(this.chkShowDiffOnly_CheckedChanged);
-            // 
-            // txtSearchCompare
-            // 
-            this.txtSearchCompare.Location = new System.Drawing.Point(105, 7);
-            this.txtSearchCompare.Name = "txtSearchCompare";
-            this.txtSearchCompare.Size = new System.Drawing.Size(280, 27);
-            this.txtSearchCompare.TabIndex = 1;
-            this.txtSearchCompare.TextChanged += new System.EventHandler(this.txtSearchCompare_TextChanged);
             // 
             // lblSearchCompare
             // 
             this.lblSearchCompare.AutoSize = true;
             this.lblSearchCompare.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
-            this.lblSearchCompare.Location = new System.Drawing.Point(10, 10);
+            this.lblSearchCompare.Location = new System.Drawing.Point(920, 12);
             this.lblSearchCompare.Name = "lblSearchCompare";
-            this.lblSearchCompare.Size = new System.Drawing.Size(91, 20);
-            this.lblSearchCompare.TabIndex = 0;
-            this.lblSearchCompare.Text = "Filter Rows:";
+            this.lblSearchCompare.Size = new System.Drawing.Size(45, 20);
+            this.lblSearchCompare.TabIndex = 7;
+            this.lblSearchCompare.Text = "Filter:";
+            // 
+            // txtSearchCompare
+            // 
+            this.txtSearchCompare.Location = new System.Drawing.Point(970, 8);
+            this.txtSearchCompare.Name = "txtSearchCompare";
+            this.txtSearchCompare.Size = new System.Drawing.Size(150, 27);
+            this.txtSearchCompare.TabIndex = 8;
+            this.txtSearchCompare.TextChanged += new System.EventHandler(this.txtSearchCompare_TextChanged);
             // 
             // tabRisks
             // 
             this.tabRisks.Controls.Add(this.dgvRisks);
+            this.tabRisks.Controls.Add(this.pnlRisksFilter);
             this.tabRisks.Location = new System.Drawing.Point(4, 29);
             this.tabRisks.Name = "tabRisks";
             this.tabRisks.Padding = new System.Windows.Forms.Padding(3);
             this.tabRisks.Size = new System.Drawing.Size(1242, 445);
             this.tabRisks.Text = "🛡 Security Risk & Over-Privilege Advisor";
             this.tabRisks.UseVisualStyleBackColor = true;
+            // 
+            // pnlRisksFilter
+            // 
+            this.pnlRisksFilter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.pnlRisksFilter.Controls.Add(this.btnRunAudit);
+            this.pnlRisksFilter.Controls.Add(this.lblRiskSeverity);
+            this.pnlRisksFilter.Controls.Add(this.cbRiskSeverity);
+            this.pnlRisksFilter.Controls.Add(this.lblSearchRisks);
+            this.pnlRisksFilter.Controls.Add(this.txtSearchRisks);
+            this.pnlRisksFilter.Controls.Add(this.lblRiskCount);
+            this.pnlRisksFilter.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlRisksFilter.Location = new System.Drawing.Point(3, 3);
+            this.pnlRisksFilter.Name = "pnlRisksFilter";
+            this.pnlRisksFilter.Size = new System.Drawing.Size(1236, 44);
+            this.pnlRisksFilter.TabIndex = 0;
+            // 
+            // btnRunAudit
+            // 
+            this.btnRunAudit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
+            this.btnRunAudit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRunAudit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnRunAudit.ForeColor = System.Drawing.Color.White;
+            this.btnRunAudit.Location = new System.Drawing.Point(8, 7);
+            this.btnRunAudit.Name = "btnRunAudit";
+            this.btnRunAudit.Size = new System.Drawing.Size(185, 29);
+            this.btnRunAudit.TabIndex = 0;
+            this.btnRunAudit.Text = "🛡 Run Security Audit";
+            this.btnRunAudit.UseVisualStyleBackColor = false;
+            this.btnRunAudit.Click += new System.EventHandler(this.btnRunAudit_Click);
+            // 
+            // lblRiskSeverity
+            // 
+            this.lblRiskSeverity.AutoSize = true;
+            this.lblRiskSeverity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblRiskSeverity.Location = new System.Drawing.Point(205, 12);
+            this.lblRiskSeverity.Name = "lblRiskSeverity";
+            this.lblRiskSeverity.Size = new System.Drawing.Size(64, 20);
+            this.lblRiskSeverity.TabIndex = 1;
+            this.lblRiskSeverity.Text = "Severity:";
+            // 
+            // cbRiskSeverity
+            // 
+            this.cbRiskSeverity.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbRiskSeverity.Items.AddRange(new object[] {
+            "All Severities",
+            "Critical Only",
+            "High Only",
+            "Medium Only"});
+            this.cbRiskSeverity.Location = new System.Drawing.Point(275, 8);
+            this.cbRiskSeverity.Name = "cbRiskSeverity";
+            this.cbRiskSeverity.Size = new System.Drawing.Size(130, 28);
+            this.cbRiskSeverity.TabIndex = 2;
+            this.cbRiskSeverity.SelectedIndexChanged += new System.EventHandler(this.cbRiskSeverity_SelectedIndexChanged);
+            // 
+            // lblSearchRisks
+            // 
+            this.lblSearchRisks.AutoSize = true;
+            this.lblSearchRisks.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblSearchRisks.Location = new System.Drawing.Point(420, 12);
+            this.lblSearchRisks.Name = "lblSearchRisks";
+            this.lblSearchRisks.Size = new System.Drawing.Size(45, 20);
+            this.lblSearchRisks.TabIndex = 3;
+            this.lblSearchRisks.Text = "Filter:";
+            // 
+            // txtSearchRisks
+            // 
+            this.txtSearchRisks.Location = new System.Drawing.Point(470, 8);
+            this.txtSearchRisks.Name = "txtSearchRisks";
+            this.txtSearchRisks.Size = new System.Drawing.Size(180, 27);
+            this.txtSearchRisks.TabIndex = 4;
+            this.txtSearchRisks.TextChanged += new System.EventHandler(this.txtSearchRisks_TextChanged);
+            // 
+            // lblRiskCount
+            // 
+            this.lblRiskCount.AutoSize = true;
+            this.lblRiskCount.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblRiskCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
+            this.lblRiskCount.Location = new System.Drawing.Point(665, 12);
+            this.lblRiskCount.Name = "lblRiskCount";
+            this.lblRiskCount.Size = new System.Drawing.Size(136, 20);
+            this.lblRiskCount.TabIndex = 5;
+            this.lblRiskCount.Text = "Flagged Risks: 0";
             // 
             // dgvRisks
             // 
@@ -695,14 +881,14 @@ namespace EntitySecurityMatrixStudio.UI
             this.dgvRisks.BackgroundColor = System.Drawing.Color.White;
             this.dgvRisks.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvRisks.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvRisks.Location = new System.Drawing.Point(3, 3);
+            this.dgvRisks.Location = new System.Drawing.Point(3, 47);
             this.dgvRisks.Name = "dgvRisks";
             this.dgvRisks.ReadOnly = true;
             this.dgvRisks.RowHeadersVisible = false;
             this.dgvRisks.RowHeadersWidth = 51;
             this.dgvRisks.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvRisks.Size = new System.Drawing.Size(1236, 439);
-            this.dgvRisks.TabIndex = 0;
+            this.dgvRisks.Size = new System.Drawing.Size(1236, 395);
+            this.dgvRisks.TabIndex = 1;
             this.dgvRisks.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvRisks_CellFormatting);
             // 
             // statusStrip1
@@ -773,6 +959,8 @@ namespace EntitySecurityMatrixStudio.UI
             this.pnlCompareFilter.ResumeLayout(false);
             this.pnlCompareFilter.PerformLayout();
             this.tabRisks.ResumeLayout(false);
+            this.pnlRisksFilter.ResumeLayout(false);
+            this.pnlRisksFilter.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvRisks)).EndInit();
             this.statusStrip1.ResumeLayout(false);
             this.statusStrip1.PerformLayout();
@@ -825,16 +1013,30 @@ namespace EntitySecurityMatrixStudio.UI
         private System.Windows.Forms.DataGridView dgvMatrix;
         private System.Windows.Forms.Panel pnlMatrixFilter;
         private System.Windows.Forms.Label lblHintClickToEdit;
+        private System.Windows.Forms.CheckBox chkAssignedOnly;
         private System.Windows.Forms.CheckBox chkCustomOnly;
         private System.Windows.Forms.TextBox txtSearchMatrix;
         private System.Windows.Forms.Label lblSearchMatrix;
         private System.Windows.Forms.TabPage tabCompare;
         private System.Windows.Forms.DataGridView dgvCompare;
         private System.Windows.Forms.Panel pnlCompareFilter;
+        private System.Windows.Forms.Label lblCompareRoleA;
+        private System.Windows.Forms.ComboBox cbCompareRoleA;
+        private System.Windows.Forms.Label lblCompareVs;
+        private System.Windows.Forms.Label lblCompareRoleB;
+        private System.Windows.Forms.ComboBox cbCompareRoleB;
+        private System.Windows.Forms.Button btnRunCompare;
         private System.Windows.Forms.CheckBox chkShowDiffOnly;
         private System.Windows.Forms.TextBox txtSearchCompare;
         private System.Windows.Forms.Label lblSearchCompare;
         private System.Windows.Forms.TabPage tabRisks;
+        private System.Windows.Forms.Panel pnlRisksFilter;
+        private System.Windows.Forms.Button btnRunAudit;
+        private System.Windows.Forms.Label lblRiskSeverity;
+        private System.Windows.Forms.ComboBox cbRiskSeverity;
+        private System.Windows.Forms.Label lblSearchRisks;
+        private System.Windows.Forms.TextBox txtSearchRisks;
+        private System.Windows.Forms.Label lblRiskCount;
         private System.Windows.Forms.DataGridView dgvRisks;
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripStatusLabel lblStatus;

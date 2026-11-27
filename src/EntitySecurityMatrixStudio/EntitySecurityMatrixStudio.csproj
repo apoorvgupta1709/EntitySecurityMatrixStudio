@@ -12,7 +12,7 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>EntitySecurityMatrixStudio</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Title>Entity Security Matrix &amp; Dataverse Studio for XrmToolBox</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
