@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>EntitySecurityMatrixStudio</AssemblyName>
+    <RootNamespace>EntitySecurityMatrixStudio</RootNamespace>
+    <OutputType>Library</OutputType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWindowsForms>true</UseWindowsForms>
+
+    <!-- NuGet Package Properties -->
+    <PackageId>EntitySecurityMatrixStudio</PackageId>
+    <Version>1.0.0</Version>
+    <Title>Entity Security Matrix &amp; Dataverse Studio for XrmToolBox</Title>
+    <Authors>Apoorv Gupta</Authors>
+    <Company>Apoorv Gupta</Company>
+    <Description>Entity Security Matrix &amp; Dataverse Access Studio for Microsoft Dataverse &amp; Dynamics 365. Multi-perspective security matrix (Entity-Centric, Role-Centric, User Effective Access), in-grid interactive privilege editing, side-by-side Role-to-Role comparison diff, over-privileged risk auditing, and compliance matrix exports.</Description>
+    <PackageProjectUrl>https://github.com/apoorvgupta1709/EntitySecurityMatrixStudio</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/apoorvgupta1709/EntitySecurityMatrixStudio</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dynamics365;PowerApps;Dataverse;Security;SecurityMatrix;Privileges;SecurityRole;AccessControl;RoleComparator;EffectivePermissions</PackageTags>
+    <PackageReleaseNotes>Initial release of Entity Security Matrix &amp; Dataverse Studio: Interactive in-grid privilege editor, Entity-Centric &amp; Role-Centric matrices, User/Team Effective Permission inspector with origin tracing, Role-to-Role Comparator diff, and audit reporting.</PackageReleaseNotes>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Logo & Icon Specification (Dual Format for XrmToolBox Portal Compliance) -->
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageIconUrl>https://raw.githubusercontent.com/apoorvgupta1709/EntitySecurityMatrixStudio/main/icon.png</PackageIconUrl>
+
+    <!-- Package Layout Compliance for XrmToolBox Portal -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddPluginFilesToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.56" />
+    <PackageReference Include="XrmToolBoxPackage" Version="1.2023.10.67" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <Target Name="AddPluginFilesToPackage">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)">
+        <PackagePath>lib\net48\Plugins</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')">
+        <PackagePath>lib\net48\Plugins</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+</Project>
